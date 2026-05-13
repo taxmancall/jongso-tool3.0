@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>종합소득세 시뮬레이터 v1.1 | 원제우세무사 사무소</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:#1a1a1a;background:#f8f8f6;min-height:100vh;line-height:1.6;}
+.container{max-width:1100px;margin:0 auto;padding:24px 20px 40px;}
+.topbar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;}
+.topbar h1{font-size:20px;font-weight:600;}
+.topbar h1 span{color:#185FA5;}
+.back{font-size:12px;color:#666;text-decoration:none;}
+.back:hover{color:#185FA5;}
+.hero-sub{font-size:12px;color:#666;margin-bottom:18px;}
+.hr{height:1px;background:#e8e6df;margin:0 0 20px;}
+.sec-t{font-size:11px;font-weight:600;color:#888;letter-spacing:.05em;text-transform:uppercase;margin:0 0 10px;display:flex;align-items:center;gap:8px;}
+.sec-t .badge{background:#185FA5;color:#fff;border-radius:3px;padding:1px 5px;font-size:10px;letter-spacing:0;}
+
+.info-bar{background:#fff;border:0.5px solid #e8e6df;border-radius:12px;padding:12px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;}
+.info-bar .field label{font-size:11px;color:#888;display:block;margin-bottom:3px;}
+.info-bar .field input,.info-bar .field select{width:100%;border:0.5px solid #d8d6cf;border-radius:6px;padding:6px 9px;font-size:13px;font-family:inherit;background:#fff;outline:none;text-align:left;}
+.info-bar .field input:focus,.info-bar .field select:focus{border-color:#185FA5;}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.card{background:#fff;border:1px solid #e8e6df;border-radius:12px;padding:16px 18px;}
+.card h2{font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px;color:#1a1a1a;}
+.card h2 .ico{font-size:15px;}
+
+.row{display:grid;grid-template-columns:130px 1fr 60px;gap:8px;align-items:center;margin-bottom:6px;font-size:13px;}
+.row label{color:#444;font-size:12px;}
+.row .hint{font-size:11px;color:#999;text-align:right;}
+input[type=number],input[type=text],select{width:100%;padding:5px 8px;border:1px solid #d8d6cf;border-radius:6px;background:#fff;font-size:13px;font-family:inherit;text-align:right;}
+input[type=number]:focus,select:focus{outline:none;border-color:#185FA5;}
+select{text-align:left;}
+.subhead{font-size:11px;font-weight:600;color:#888;margin:10px 0 6px;letter-spacing:.03em;}
+.subhead:first-child{margin-top:0;}
+
+.biz-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.biz-row label{display:block;font-size:11px;color:#888;margin-bottom:3px;}
+
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.cc{background:#fff;border:1px solid #e8e6df;border-radius:12px;padding:16px;position:relative;}
+.cc.best{border:2px solid #1D9E75;}
+.cc.best::before{content:"최적안";position:absolute;top:-9px;right:14px;background:#1D9E75;color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;}
+.cc-tit{font-size:13px;font-weight:600;margin-bottom:3px;}
+.cc-sub{font-size:11px;color:#888;margin-bottom:10px;}
+.cc-amt{font-size:22px;font-weight:700;color:#1a1a1a;margin-bottom:2px;}
+.cc-amt.refund{color:#1D9E75;}
+.cc-amt.pay{color:#A32D2D;}
+.cc-amt-sub{font-size:11px;color:#888;margin-bottom:10px;}
+.cc-line{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:#555;}
+.cc-line span:last-child{font-weight:500;color:#1a1a1a;}
+.cc-line.b{border-top:1px dashed #e8e6df;padding-top:5px;margin-top:3px;font-weight:600;color:#0C447C;}
+
+.fee-box{background:#FAEEDA;border:1px solid #EF9F27;border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.fee-box .fl{font-size:11px;color:#633806;font-weight:600;letter-spacing:.05em;}
+.fee-box .fa{font-size:20px;font-weight:700;color:#854F0B;}
+.fee-box .fd{font-size:11px;color:#633806;margin-top:2px;}
+
+.cp{background:#fff;border:1px solid #e8e6df;border-radius:12px;padding:14px 18px;margin-bottom:16px;}
+.cp-list{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:8px;}
+.cp-i{display:flex;gap:6px;font-size:12px;color:#444;}
+.cp-i .dot{color:#185FA5;font-weight:700;}
+.cp-i.warn .dot{color:#A32D2D;}
+.cp-i.ok .dot{color:#1D9E75;}
+
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:500;margin-right:3px;}
+.tbl{background:#E6F1FB;color:#0C447C;} .tam{background:#FAEEDA;color:#633806;} .tgn{background:#EAF3DE;color:#27500A;} .tgy{background:#F1EFE8;color:#444441;} .trd{background:#FCEBEB;color:#A32D2D;}
+
+.notice{font-size:11px;color:#666;line-height:1.7;background:#F1EFE8;border-radius:8px;padding:10px 14px;margin-top:8px;margin-bottom:16px;}
+.notice strong{color:#444441;}
+.src{font-size:10px;color:#aaa;margin-top:8px;}
+
+.btn-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.btn{padding:9px 18px;background:#fff;border:0.5px solid #d8d6cf;border-radius:7px;font-size:13px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;color:#444;}
+.btn:hover{background:#f8f8f6;}
+.btn.primary{background:#185FA5;color:#fff;border-color:#185FA5;font-weight:500;}
+.btn.primary:hover{background:#0C447C;}
+.btn i{font-size:15px;}
+.filename-preview{font-size:11px;color:#666;background:#f8f8f6;border:0.5px solid #e8e6df;border-radius:5px;padding:5px 10px;font-family:'Roboto Mono',Menlo,monospace;}
+.filename-preview .fn-label{color:#888;font-weight:600;margin-right:5px;}
+.filename-preview .fn-val{color:#0C447C;font-weight:600;}
+.filename-hint{font-size:11px;color:#888;display:flex;align-items:center;gap:5px;margin-bottom:8px;}
+
+.foot{font-size:11px;color:#999;text-align:center;padding-top:14px;border-top:1px solid #e8e6df;margin-top:18px;line-height:1.8;}
+
+/* 안내 패널 */
+.guide-wrap{margin-top:18px;}
+.guide-page-title{display:none;}
+.guide-panels{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.guide-panel{background:#fff;border:0.5px solid #e8e6df;border-radius:12px;padding:14px 16px;border-top-width:3px;border-top-style:solid;}
+.guide-panel.loan-panel{border-top-color:#1565c0;}
+.guide-panel.docs-panel{border-top-color:#1565c0;}
+.guide-panel.ins-emp{border-top-color:#7b1fa2;}
+.guide-panel.ins-reg{border-top-color:#0277bd;}
+.gp-title{font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.gp-title .ti-blue{color:#1565c0;font-size:16px;}
+.gp-title .ti-purple{color:#7b1fa2;font-size:16px;}
+
+.guide-msg{padding:10px 12px;border-radius:7px;margin-bottom:10px;font-size:12.5px;line-height:1.65;}
+.g-match{background:#edf7ed;border:0.5px solid #a5d6a7;}
+.g-info{background:#e3f2fd;border:0.5px solid #90caf9;}
+.g-warn{background:#fff3e0;border:0.5px solid #ffcc80;}
+.g-purple{background:#f3e5f5;border:0.5px solid #ce93d8;}
+.g-row{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#444;margin-bottom:5px;line-height:1.55;}
+.g-row i{font-size:13px;margin-top:1px;flex-shrink:0;}
+.gc{color:#1565c0;}.gw{color:#e65100;}.gd{color:#888;}.gp-c{color:#7b1fa2;}
+.g-divider{height:0.5px;background:#e8e6df;margin:8px 0;}
+.inc-summary{background:#f8f8f6;border-radius:7px;padding:8px 10px;margin-top:8px;}
+.isr{display:flex;justify-content:space-between;padding:2px 0;font-size:12px;}
+.isl{color:#666;}.isv{font-weight:700;color:#3a7d1e;}.isv.blue{color:#1565c0;}
+
+.loan-flow{display:flex;gap:6px;margin:10px 0 12px;padding:8px;background:#e3f2fd;border:0.5px solid #90caf9;border-radius:7px;}
+.lf-item{flex:1;text-align:center;padding:6px 4px;background:#fff;border-radius:6px;min-width:0;}
+.lf-item b{font-size:11.5px;color:#0d47a1;font-weight:700;display:block;}
+.lf-item span{font-size:10px;color:#666;line-height:1.4;}
+.lf-arrow{display:flex;align-items:center;color:#1565c0;font-size:14px;font-weight:700;}
+
+.toggle-group{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.tog-btn{padding:5px 12px;border:0.5px solid #d8d6cf;border-radius:20px;font-size:12px;cursor:pointer;background:#fff;color:#666;font-family:inherit;white-space:nowrap;}
+.tog-btn.ab{background:#e3f2fd;border-color:#1565c0;color:#1565c0;font-weight:500;}
+
+.doc-section{margin-bottom:10px;}
+.doc-h{font-size:12px;font-weight:700;color:#0d47a1;margin-bottom:6px;}
+.doc-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:4px;}
+.doc-tbl th{background:#e3f2fd;color:#0d47a1;font-weight:600;padding:5px 8px;border:0.5px solid #b3d9ff;text-align:left;font-size:10.5px;}
+.doc-tbl td{padding:5px 8px;border:0.5px solid #d6e9ff;line-height:1.5;}
+.doc-tbl td:first-child{font-weight:500;color:#0d47a1;}
+.doc-tbl td:last-child{color:#666;font-size:11px;}
+.dt-sub{font-size:10px;color:#888;}
+.doc-note{background:#fff3e0;border:0.5px solid #ffcc80;border-left:2.5px solid #ff9800;border-radius:4px;padding:7px 10px;font-size:11px;color:#5d2e00;display:flex;gap:6px;margin-top:8px;line-height:1.5;}
+.doc-note i{color:#e65100;font-size:13px;flex-shrink:0;}
+
+.ins-tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10.5px;font-weight:600;margin-bottom:8px;}
+.emp-tag{background:#f3e5f5;color:#6a1b9a;}
+.reg-tag{background:#e1f5fe;color:#01579b;}
+.ins-detail-grid{display:grid;gap:6px;margin-bottom:8px;}
+.ins-d-item{background:#fff;border:0.5px solid #e8e6df;border-radius:5px;padding:8px 10px;}
+.ins-d-item.ins-d-warn{background:#fff8e1;border-color:#ffcc80;border-left:2.5px solid #ff9800;}
+.ins-d-h{font-size:11.5px;font-weight:700;margin-bottom:3px;display:flex;align-items:center;gap:6px;}
+.ins-d-c{font-size:11px;color:#555;line-height:1.55;}
+.ins-d-tag{background:#ff9800;color:#fff;font-size:9px;padding:1px 6px;border-radius:8px;}
+.ins-d-tag-info{background:#90a4ae;color:#fff;font-size:9px;padding:1px 6px;border-radius:8px;}
+.ins-d-sub{display:block;font-size:10.5px;color:#888;font-style:italic;margin-top:3px;padding-top:3px;border-top:0.5px dashed #e8e6df;}
+
+.guide-wrap-page3{margin-top:14px;}
+.notice-panels{display:grid;grid-template-columns:1fr;gap:12px;}
+.notice-panel{background:#fff;border:0.5px solid #e8e6df;border-radius:12px;padding:14px 16px;border-top:3.5px solid #e65100;}
+.notice-panel.notice-filing{background:#fffbf5;}
+.np-title{font-size:13px;font-weight:700;color:#e65100;margin-bottom:3px;display:flex;align-items:center;gap:7px;}
+.np-title i{font-size:16px;}
+.np-sub{font-size:11px;color:#888;margin-bottom:11px;padding-bottom:8px;border-bottom:0.5px solid #e8e6df;}
+.np-section{margin-bottom:11px;}
+.np-h{font-size:11.5px;font-weight:600;color:#444;margin-bottom:6px;}
+.np-principle{background:#edf7ed;border:0.5px solid #66bb6a;border-radius:6px;padding:8px 11px;}
+.np-prin-label{font-size:11px;font-weight:700;color:#1b5e20;margin-bottom:6px;}
+.np-prin-formula{display:flex;align-items:center;justify-content:center;gap:7px;margin:6px 0;flex-wrap:wrap;}
+.np-pf-item{padding:4px 10px;border-radius:5px;font-size:12.5px;font-weight:600;color:#fff;}
+.np-pf-plus{background:#1565c0;}
+.np-pf-minus{background:#c62828;}
+.np-pf-result{background:#2e7d32;}
+.np-pf-op{font-size:14px;font-weight:700;color:#37474f;}
+.np-prin-note{font-size:10.5px;color:#33691e;text-align:center;margin-top:3px;font-style:italic;}
+
+.audit-flow{display:flex;gap:6px;margin-bottom:6px;}
+.af-step{flex:1;border-radius:6px;padding:10px 11px;display:flex;gap:9px;align-items:flex-start;border:1px solid;min-width:0;}
+.af-step-1{background:#edf7ed;border-color:#66bb6a;}
+.af-step-2{background:#fff8e1;border-color:#ffb74d;}
+.af-step-3{background:#ffebee;border-color:#e57373;}
+.af-num{font-size:18px;font-weight:700;line-height:1;flex-shrink:0;}
+.af-step-1 .af-num{color:#2e7d32;}.af-step-2 .af-num{color:#e65100;}.af-step-3 .af-num{color:#c62828;}
+.af-body{flex:1;min-width:0;}
+.af-title{font-size:12.5px;font-weight:700;margin-bottom:2px;}
+.af-step-1 .af-title{color:#1b5e20;}.af-step-2 .af-title{color:#bf360c;}.af-step-3 .af-title{color:#b71c1c;}
+.af-when{font-size:10px;color:#888;font-style:italic;margin-bottom:4px;}
+.af-desc{font-size:10.5px;color:#555;line-height:1.5;}
+.af-arrow{display:flex;align-items:center;color:#888;font-size:14px;font-weight:700;flex-shrink:0;}
+
+.audit-detail{border:1px solid;border-radius:6px;padding:9px 11px;margin-bottom:7px;}
+.audit-detail .ad-h{font-size:12.5px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.ad-num{display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;line-height:18px;color:#fff;font-size:11px;font-weight:700;flex-shrink:0;}
+.audit-d-1{background:#fafff7;border-color:#a5d6a7;}
+.audit-d-1 .ad-h{color:#1b5e20;}.audit-d-1 .ad-num{background:#2e7d32;}
+.audit-d-2{background:#fffbf3;border-color:#ffcc80;}
+.audit-d-2 .ad-h{color:#bf360c;}.audit-d-2 .ad-num{background:#e65100;}
+.audit-d-3{background:#fff5f5;border-color:#ef9a9a;}
+.audit-d-3 .ad-h{color:#b71c1c;}.audit-d-3 .ad-num{background:#c62828;}
+
+.np-risk-box{background:#ffebee;border:1px solid #e57373;border-radius:6px;padding:9px 11px;margin-bottom:7px;}
+.np-risk-target{font-size:12px;color:#b71c1c;display:flex;align-items:center;gap:5px;line-height:1.5;}
+.np-risk-target .np-rt-item{background:#fff;border:0.5px solid #ef9a9a;border-radius:3px;padding:1px 7px;font-weight:600;margin:0 2px;display:inline-block;}
+.np-risk-arrow{text-align:center;color:#c62828;font-size:11px;font-weight:600;margin:5px 0;}
+.np-risk-impact{display:flex;gap:7px;}
+.np-ri-item{flex:1;background:#fff;border:0.5px solid #ef9a9a;border-radius:5px;padding:7px 9px;display:flex;gap:5px;font-size:11px;line-height:1.45;color:#b71c1c;}
+.np-ri-sub{font-size:10px;color:#6c2424;font-style:italic;font-weight:400;}
+
+.print-hdr,.print-footer,.disclaimer{display:none;}
+
+/* ───── @media print ───── */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  @page{margin:10mm 9mm;size:A4;}
+  body{background:#fff;font-size:9pt;line-height:1.45;}
+  .topbar,.hero-sub,.hr,.info-bar,.btn-row,.filename-hint,.filename-preview,.foot,.back{display:none!important;}
+
+  .print-hdr{
+    display:grid!important;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+    margin-bottom:10px;padding:10px 14px;
+    background:linear-gradient(135deg,#0C447C 0%,#185FA5 100%);
+    color:#fff;border-radius:5px;
+  }
+  .ph-logo{
+    width:38px;height:38px;border-radius:50%;
+    background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.5);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11pt;font-weight:700;color:#fff;
+  }
+  .ph-mid{min-width:0;}
+  .ptitle{font-size:14pt;font-weight:700;color:#fff;line-height:1.15;}
+  .psub{font-size:8.5pt;color:rgba(255,255,255,.85);margin-top:2px;}
+  .pmeta{font-size:7.5pt;color:rgba(255,255,255,.85);text-align:right;line-height:1.55;}
+
+  .sec-t{font-size:8pt;color:#444;margin:6px 0 4px;}
+  .sec-t .badge{font-size:7pt;}
+
+  .grid{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;}
+  .card{break-inside:avoid;padding:7px 10px;border:0.5px solid #d8d6cf;}
+  .card h2{font-size:9pt;margin-bottom:5px;}
+  .row{font-size:8pt;margin-bottom:2px;grid-template-columns:110px 1fr 40px;}
+  .row label{font-size:8pt;}
+  .row .hint{font-size:7pt;}
+  input[type=number],input[type=text],select{border:none;background:transparent;font-size:8.5pt;padding:0;font-weight:600;text-align:right;}
+  .subhead{font-size:7.5pt;margin:6px 0 3px;}
+
+  .compare{grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px;}
+  .cc{padding:8px 10px;break-inside:avoid;border:0.5px solid #d8d6cf;}
+  .cc.best{border:1.5px solid #1D9E75;}
+  .cc.best::before{font-size:7pt;padding:1px 6px;}
+  .cc-tit{font-size:9.5pt;}
+  .cc-sub{font-size:7.5pt;margin-bottom:6px;}
+  .cc-amt{font-size:14pt;margin-bottom:1px;}
+  .cc-amt-sub{font-size:7.5pt;margin-bottom:5px;}
+  .cc-line{font-size:7.5pt;padding:2px 0;}
+  .cc-line.b{font-size:8.5pt;}
+
+  .fee-box{padding:7px 12px;margin-bottom:5px;}
+  .fee-box .fl{font-size:8pt;}
+  .fee-box .fa{font-size:12pt;}
+  .fee-box .fd{font-size:7.5pt;}
+
+  .cp{padding:7px 12px;margin-bottom:5px;break-inside:avoid;}
+  .cp-i{font-size:7.5pt;}
+
+  .notice{font-size:8pt;padding:7px 11px;margin-bottom:8px;break-inside:avoid;}
+  .src{font-size:6.5pt;}
+
+  .guide-wrap{page-break-before:always;margin-top:0;}
+  .guide-page-title{
+    display:block!important;font-size:13pt;font-weight:700;color:#fff;
+    padding:10px 14px;margin-bottom:12px;
+    background:linear-gradient(135deg,#0C447C 0%,#185FA5 100%);
+    border-radius:5px;
+  }
+  .guide-page-title::before{content:'📋 ';font-size:11pt;}
+  .guide-panels{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .guide-panel{border:0.5px solid #d8d6cf;border-top-width:3px;padding:10px 12px;border-radius:5px;break-inside:avoid;}
+  .guide-panel.loan-panel{background:#fbfdff;}
+  .guide-panel.docs-panel{background:#fbfdff;}
+  .guide-panel.ins-emp{background:#fdfbff;}
+  .guide-panel.ins-reg{background:#fafdff;}
+  .gp-title{font-size:10pt;margin-bottom:8px;padding-bottom:5px;border-bottom:0.5px solid #e8e6df;}
+  .guide-msg{font-size:8pt;padding:7px 9px;margin-bottom:6px;}
+  .g-row{font-size:8pt;margin-bottom:3px;}
+  .toggle-group{display:none!important;}
+  .loan-flow{padding:5px;margin:5px 0 6px;}
+  .lf-item{padding:3px;}
+  .lf-item b{font-size:7pt;}
+  .lf-item span{font-size:6pt;}
+  .lf-arrow{font-size:9pt;}
+  .inc-summary{padding:5px 7px;margin-top:5px;}
+  .isr{font-size:8pt;}
+  .doc-section{margin-bottom:5px;}
+  .doc-h{font-size:8.5pt;margin-bottom:3px;}
+  .doc-tbl{font-size:7.5pt;}
+  .doc-tbl th,.doc-tbl td{padding:3px 5px;}
+  .doc-tbl th{font-size:7pt;}
+  .doc-note{font-size:7.5pt;padding:5px 7px;}
+  .ins-tag{font-size:7.5pt;padding:1px 7px;}
+  .ins-d-item{padding:5px 7px;}
+  .ins-d-h{font-size:8.5pt;}
+  .ins-d-c{font-size:7.5pt;}
+  .ins-d-sub{font-size:7pt;}
+
+  .guide-wrap-page3{page-break-before:always;margin-top:0;}
+  .notice-panel{padding:9px 11px;border:0.5px solid #d8d6cf;border-top:3px solid #e65100;}
+  .np-title{font-size:10.5pt;}
+  .np-sub{font-size:7.5pt;margin-bottom:7px;}
+  .np-section{margin-bottom:7px;}
+  .np-h{font-size:9pt;margin-bottom:4px;}
+  .np-principle{padding:6px 8px;}
+  .np-prin-label{font-size:8pt;}
+  .np-pf-item{padding:2px 7px;font-size:8pt;}
+  .np-pf-op{font-size:10pt;}
+  .np-prin-note{font-size:7.5pt;}
+  .audit-flow{gap:3px;}
+  .af-step{padding:6px 7px;}
+  .af-num{font-size:13pt;}
+  .af-title{font-size:9pt;}
+  .af-when{font-size:7pt;}
+  .af-desc{font-size:7pt;}
+  .af-arrow{font-size:11pt;}
+  .audit-detail{padding:5px 8px;margin-bottom:4px;}
+  .audit-detail .ad-h{font-size:9pt;margin-bottom:4px;}
+  .ad-num{width:14px;height:14px;line-height:14px;font-size:8pt;}
+  .audit-detail .g-row{font-size:7.5pt;}
+  .np-risk-target{font-size:8pt;}
+  .np-risk-arrow{font-size:8pt;}
+  .np-ri-item{font-size:7.5pt;padding:5px 7px;}
+  .np-ri-sub{font-size:6.5pt;}
+
+  .print-footer{
+    display:block!important;
+    margin-top:10px;padding:9px 14px;
+    background:#f0f4ec;border-top:2px solid #0C447C;border-radius:4px;
+    font-size:8pt;color:#444;break-inside:avoid;
+  }
+  .pf-grid{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;}
+  .pf-brand{font-weight:700;color:#0C447C;font-size:9pt;}
+  .pf-info{font-size:8pt;color:#444;line-height:1.6;}
+  .pf-info span{margin-right:10px;white-space:nowrap;}
+  .pf-info b{color:#0C447C;font-weight:600;}
+  .pf-page{font-size:7pt;color:#888;}
+
+  .disclaimer{
+    display:block!important;font-size:7pt;color:#666;
+    margin-top:7px;padding:6px 10px;
+    background:#fafcf6;border-left:2px solid #c4e0a8;border-radius:3px;
+    line-height:1.6;
+  }
+  .disclaimer strong{color:#444;}
+}
+
+@media(max-width:780px){
+  .grid{grid-template-columns:1fr;}
+  .compare{grid-template-columns:1fr;}
+  .cp-list{grid-template-columns:1fr;}
+  .row{grid-template-columns:110px 1fr 50px;}
+  .guide-panels{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- PDF용 헤더 -->
+<div class="print-hdr">
+  <div class="ph-logo">原</div>
+  <div class="ph-mid">
+    <div class="ptitle">종합소득세 신고 시뮬레이션 보고서</div>
+    <div class="psub" id="ph_name">—</div>
+  </div>
+  <div class="pmeta" id="ph_meta"></div>
+</div>
+
+<div class="topbar">
+  <h1>🧮 종합소득세 <span>시뮬레이터 v1.1</span></h1>
+  <a href="index.html" class="back">← 통합툴로</a>
+</div>
+<p class="hero-sub">2025 귀속 · 추계(기준) · 추계(단순) · 장부 3안 비교 · 지방소득세 포함 · 안내문 동봉 PDF 출력</p>
+<div style="margin-bottom:14px;">
+  <span class="tag tbl">국세청 세율표</span>
+  <span class="tag tgn">소득세법 §55</span>
+  <span class="tag tam">자동산출</span>
+  <span class="tag tgy">PDF 저장</span>
+</div>
+
+<div class="hr"></div>
+
+<div class="info-bar">
+  <div class="field">
+    <label>대표자 이름</label>
+    <input type="text" id="bizName" placeholder="홍길동" oninput="updatePH()" />
+  </div>
+  <div class="field">
+    <label>생년월일 <span style="font-size:10px;color:#aaa;">(YYMMDD)</span></label>
+    <input type="text" id="bizBirth" placeholder="800101" oninput="updatePH()" />
+  </div>
+  <div class="field">
+    <label>귀속연도</label>
+    <select id="yr" onchange="updatePH();updateInfoPanels();">
+      <option value="2025" selected>2025년</option>
+      <option value="2024">2024년</option>
+      <option value="2023">2023년</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>업태(메모)</label>
+    <input type="text" id="bizMemo" placeholder="예: 인적용역(프리랜서)" />
+  </div>
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <h2><span class="ico">📌</span> 1. 수입금액·업종</h2>
+    <div class="biz-row">
+      <div>
+        <label>업종</label>
+        <select id="bizCode" onchange="recalc()">
+          <option value="940500|16.2|70.9">940500 인적용역(보험모집)</option>
+          <option value="940909|17.4|64.1" selected>940909 인적용역(기타)</option>
+          <option value="940903|15.4|61.7">940903 인적용역(기타3)</option>
+          <option value="940305|26.6|61.6">940305 인적용역(기타2)</option>
+          <option value="940912|34.0|80.2">940912 개인서비스업</option>
+          <option value="930913|16.6|84.6">930913 개인서비스업2</option>
+          <option value="701201|19.9|41.5">701201 부동산임대업</option>
+          <option value="552107|12.0|86.1">552107 음식점업</option>
+          <option value="749100|22.4|84.1">749100 사업지원서비스</option>
+          <option value="custom|0|0">★ 직접입력</option>
+        </select>
+      </div>
+      <div>
+        <label>경비율 (기준 / 단순 %)</label>
+        <div style="display:flex;gap:4px;">
+          <input type="number" id="rateB" value="17.4" step="0.1" onchange="recalc()" />
+          <input type="number" id="rateS" value="64.1" step="0.1" onchange="recalc()" />
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <label>총수입금액</label>
+      <input type="number" id="revenue" value="50000000" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>장부상 소득금액</label>
+      <input type="number" id="bookIncome" value="20000000" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>장부 소득률</label>
+      <input type="number" id="bookRate" value="40.0" step="0.1" readonly style="background:#f8f8f6;" />
+      <span class="hint">%</span>
+    </div>
+    <div style="font-size:10px;color:#aaa;margin-top:4px;">※ 인적용역(3.3% 원천) 기준. 부동산임대·도소매 등은 업종 변경.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="ico">💼</span> 2. 기타 종합소득금액</h2>
+    <div class="row">
+      <label>근로소득금액</label>
+      <input type="number" id="wage" value="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>이자·배당소득</label>
+      <input type="number" id="fin" value="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>연금·기타소득</label>
+      <input type="number" id="etcInc" value="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div style="font-size:10px;color:#aaa;margin-top:8px;">※ 근로소득금액 = 총급여 − 근로소득공제 (이미 공제 후)<br>※ 금융소득 2,000만원 초과 시 종합과세</div>
+
+    <div class="subhead" style="margin-top:14px;">기납부세액</div>
+    <div class="row">
+      <label>중간예납세액</label>
+      <input type="number" id="prepay" value="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>원천징수세액</label>
+      <input type="number" id="withholding" value="1650000" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div style="font-size:10px;color:#aaa;margin-top:4px;">※ 3.3% 원천징수액 = 수입금액 × 3% (소득세분)</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="ico">🧾</span> 3. 소득공제</h2>
+    <div class="subhead">인적공제</div>
+    <div class="row">
+      <label>기본공제 인원</label>
+      <input type="number" id="dep" value="1" min="1" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">명 ×150만</span>
+    </div>
+    <div class="row">
+      <label>경로우대(70세↑)</label>
+      <input type="number" id="elder" value="0" min="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">명 ×100만</span>
+    </div>
+    <div class="row">
+      <label>장애인</label>
+      <input type="number" id="disabled" value="0" min="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">명 ×200만</span>
+    </div>
+    <div class="row">
+      <label>부녀자/한부모</label>
+      <select id="womanType" onchange="recalc()" style="text-align:left;">
+        <option value="0">해당없음</option>
+        <option value="500000">부녀자 50만</option>
+        <option value="1000000">한부모 100만</option>
+      </select>
+      <span class="hint"></span>
+    </div>
+
+    <div class="subhead">물적공제</div>
+    <div class="row">
+      <label>국민연금보험료</label>
+      <input type="number" id="natPen" value="1198690" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>노란우산공제</label>
+      <input type="number" id="noran" value="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>기타 소득공제</label>
+      <input type="number" id="etcDed" value="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div id="noranHint" style="font-size:10px;color:#aaa;margin-top:4px;">노란우산 한도: 4천이하 500만 / 4천~1억 300만 / 1억초과 200만</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="ico">💰</span> 4. 세액공제·감면</h2>
+    <div class="subhead">자녀세액공제 (2025귀속 확대)</div>
+    <div class="row">
+      <label>자녀 수(8세~)</label>
+      <input type="number" id="child" value="0" min="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">명</span>
+    </div>
+    <div class="row">
+      <label>출산·입양</label>
+      <input type="number" id="newborn" value="0" min="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">명</span>
+    </div>
+
+    <div class="subhead">연금계좌세액공제</div>
+    <div class="row">
+      <label>연금계좌 납입액</label>
+      <input type="number" id="pension" value="18000000" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>퇴직연금(IRP) 별도</label>
+      <input type="number" id="irp" value="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div id="pensionHint" style="font-size:10px;color:#aaa;margin-top:4px;">한도: 연금저축 600만 + IRP합산 900만 / 종합소득 4,500만 이하 15% · 초과 12%</div>
+
+    <div class="subhead">기타 세액공제</div>
+    <div class="row">
+      <label>기부금세액공제</label>
+      <input type="number" id="donate" value="0" onchange="recalc()" oninput="recalc()" />
+      <span class="hint">원</span>
+    </div>
+    <div class="row">
+      <label>표준세액공제</label>
+      <select id="stdCredit" onchange="recalc()" style="text-align:left;">
+        <option value="0" selected>미적용</option>
+        <option value="70000">근로 외 거주자 7만원</option>
+      </select>
+      <span class="hint"></span>
+    </div>
+    <div class="row">
+      <label>전자신고세액공제</label>
+      <select id="eFile" onchange="recalc()" style="text-align:left;">
+        <option value="20000" selected>적용 2만원</option>
+        <option value="0">미적용</option>
+      </select>
+      <span class="hint"></span>
+    </div>
+  </div>
+
+</div>
+
+<div class="sec-t"><span class="badge">결과</span><span>3안 비교</span></div>
+<div class="compare" id="result"></div>
+
+<div id="fee" class="fee-box">
+  <div>
+    <div class="fl">📑 신고대리 수수료 (보수표 기준)</div>
+    <div class="fd" id="feeDesc">추계신고 · 단독사업 기준 (VAT 포함)</div>
+  </div>
+  <div style="text-align:right;">
+    <div class="fa" id="feeAmt">- 원</div>
+  </div>
+</div>
+
+<div class="cp">
+  <div class="sec-t" style="margin:0 0 4px;"><span>체크포인트</span></div>
+  <div class="cp-list" id="checkList"></div>
+</div>
+
+<div class="notice" id="advisory"></div>
+
+<div class="btn-row">
+  <button class="btn primary" onclick="doPrint()"><i class="ti ti-printer"></i> 인쇄 / PDF 저장</button>
+  <button class="btn" onclick="copyFilename()" id="copyFnBtn"><i class="ti ti-copy"></i> 파일명 복사</button>
+  <button class="btn" onclick="resetAll()"><i class="ti ti-refresh"></i> 초기화</button>
+</div>
+<div class="filename-hint">
+  <i class="ti ti-info-circle"></i>
+  <span>PDF 저장 시 파일명이 자동 입력되지 않으면 <strong>"파일명 복사"</strong> → 저장 다이얼로그에서 붙여넣기(Ctrl+V)</span>
+</div>
+<div class="filename-preview">
+  <span class="fn-label">파일명:</span> <span class="fn-val" id="fn-display">종합소득세2025_시뮬레이션</span>
+</div>
+
+<!-- ───── 페이지 2: 대출·보험료 안내 ───── -->
+<div class="guide-wrap">
+  <div class="guide-page-title">대출 · 보험료 안내사항</div>
+
+  <div class="guide-panels">
+    <div class="guide-panel loan-panel">
+      <div class="gp-title"><i class="ti ti-home-dollar ti-blue"></i>대출 · 소득금액증명원 안내</div>
+      <div style="font-size:11px;color:#888;margin-bottom:6px;">대출 신청 예정 시기</div>
+      <div class="toggle-group">
+        <button class="tog-btn ab" id="lp1" onclick="setLoanPeriod(1)">2026.07 ~ 2027.06</button>
+        <button class="tog-btn" id="lp2" onclick="setLoanPeriod(2)">2027.07 ~ 2028.06</button>
+      </div>
+      <div class="guide-msg g-match" id="loan-msg"></div>
+
+      <div class="loan-flow">
+        <div class="lf-item"><b>대출 신청</b><span>소득금액증명원 제출</span></div>
+        <div class="lf-arrow">→</div>
+        <div class="lf-item"><b>종합소득금액</b><span>가능여부·금리·한도 결정</span></div>
+        <div class="lf-arrow">→</div>
+        <div class="lf-item"><b>동시 영향</b><span>세금·연금·건보료 증가</span></div>
+      </div>
+
+      <div class="g-row"><i class="ti ti-file-text gc"></i><span>소득금액증명원 = 신고 확정 후 국세청 발급 / 은행 대출 심사 기준 서류</span></div>
+      <div class="g-row"><i class="ti ti-clock gc"></i><span>자료 제출 시점: <strong>대출 신청 전 사전 제출</strong></span></div>
+      <div class="g-row"><i class="ti ti-alert-triangle gw"></i><span>신고 <strong>전</strong>에 은행과 필요 소득금액 사전 협의 권장 — 신고 확정 후 소급 수정 불가</span></div>
+      <div class="g-divider"></div>
+      <div class="inc-summary">
+        <div class="isr"><span class="isl">신고 예상 종합소득금액</span><span class="isv" id="loan-inc-base">—</span></div>
+        <div class="isr"><span class="isl">최적안 기준</span><span class="isv blue" id="loan-inc-method">—</span></div>
+      </div>
+    </div>
+
+    <div class="guide-panel docs-panel">
+      <div class="gp-title"><i class="ti ti-file-stack ti-blue"></i>대출 시 필요 서류 안내</div>
+      <div style="font-size:11px;color:#888;margin-bottom:8px;">은행마다 다소 다를 수 있음 — 사전 확인 필수</div>
+
+      <div class="doc-section">
+        <div class="doc-h">📋 기본 서류 (개인사업자 공통)</div>
+        <table class="doc-tbl">
+          <tr><th>서류명</th><th>발급처</th></tr>
+          <tr><td>소득금액증명원</td><td>홈택스 [민원증명]</td></tr>
+          <tr><td>부가가치세 과세표준증명</td><td>홈택스 [민원증명]</td></tr>
+          <tr><td>국세 완납증명서 <span class="dt-sub">(=납세증명서)</span></td><td>홈택스 [민원증명]</td></tr>
+          <tr><td>지방세 완납증명서</td><td>정부24 / 위택스</td></tr>
+          <tr><td>사업자등록증명</td><td>홈택스 [민원증명]</td></tr>
+        </table>
+      </div>
+
+      <div class="doc-section">
+        <div class="doc-h">📋 그 외 서류 (요청 시)</div>
+        <div class="g-row"><i class="ti ti-id gc"></i><span>주민등록등본/초본 (정정내역 포함) — 정부24</span></div>
+        <div class="g-row"><i class="ti ti-building-bank gc"></i><span>표준재무제표증명 — 홈택스 [민원증명]</span></div>
+        <div class="g-row"><i class="ti ti-receipt gc"></i><span>임대차계약서 / 매입세금계산서 합계표 등</span></div>
+      </div>
+
+      <div class="doc-note">
+        <i class="ti ti-info-circle"></i>
+        <span>체납 시 대출·정책자금 불가 — 신청 전 <strong>국세·지방세 완납 확인 필수</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-panels">
+    <div class="guide-panel ins-emp">
+      <div class="gp-title"><i class="ti ti-building ti-purple"></i>직장가입자인 사업주 — 연금·건강보험 변동</div>
+      <div class="ins-tag emp-tag">직원 1명 이상 고용 (본인 = 직장가입자)</div>
+      <div class="guide-msg g-purple" id="ins-emp-msg"></div>
+
+      <div class="ins-detail-grid">
+        <div class="ins-d-item">
+          <div class="ins-d-h">① 보수월액보험료 <span class="ins-d-tag-info">사업주 본인분</span></div>
+          <div class="ins-d-c">취득 시 기준소득 = <strong>직원 중 최고급여 이상</strong>으로 등록<br>
+            매월 고지·납부 → <strong>다음해 5~6월 종소세 신고 후 연말정산</strong><br>
+            → 종소세 소득금액 기준 갱신 (정산금액 발생 가능)<br>
+            <span class="ins-d-sub">※ 일반 직장인의 4월 정산과 시점 다름 — 사업주는 종소세 기반</span></div>
+        </div>
+        <div class="ins-d-item ins-d-warn">
+          <div class="ins-d-h">② 소득월액보험료 <span class="ins-d-tag">중요</span></div>
+          <div class="ins-d-c">보수 외 추가소득(임대·금융·기타) <strong>연 2,000만원 초과</strong> 시 부과<br>
+            <strong>흐름</strong>: 2026.05 종소세 → 2026.10 자료송부 → <strong id="ins-emp-when">2026년 11월</strong> 부과<br>
+            <span class="ins-d-sub">※ 사업소득은 보수월액에 이미 반영 — 임대·금융만 해당</span></div>
+        </div>
+        <div class="ins-d-item">
+          <div class="ins-d-h">③ 국민연금</div>
+          <div class="ins-d-c">취득 시 직원 최고급여 기준 → <strong>다음해 7월 갱신</strong> (정산 없음)<br>
+            <span class="ins-d-sub">상한 월 617,700원(2025) · 다음해 6월까지 고지</span></div>
+        </div>
+      </div>
+
+      <div class="g-row"><i class="ti ti-arrow-up gw"></i><span>소득 증가 → <span id="ins-emp-yr">2026.11</span> 소득월액 + 다음해 정산 시 추가 부과</span></div>
+      <div class="g-row"><i class="ti ti-info-circle gd"></i><span style="font-size:11px;">고용·산재보험 사업주 본인 가입의무 없음 (임의가입 가능)</span></div>
+    </div>
+
+    <div class="guide-panel ins-reg">
+      <div class="gp-title"><i class="ti ti-user ti-purple"></i>지역가입자인 사업주 — 연금·건강보험 변동</div>
+      <div class="ins-tag reg-tag">직원 없음 / 1인 사업자·프리랜서</div>
+      <div class="guide-msg g-purple" id="ins-reg-msg"></div>
+
+      <div class="ins-detail-grid">
+        <div class="ins-d-item">
+          <div class="ins-d-h">① 건강보험 부과 흐름</div>
+          <div class="ins-d-c">
+            <strong>1단계</strong>: 2026.05 종소세 신고<br>
+            <strong>2단계</strong>: <strong id="ins-reg-trans">2026.10</strong> 국세청→공단 자료 송부<br>
+            <strong>3단계</strong>: <strong id="ins-reg-apply">2026.11 ~ 2027.10</strong> 1년간 적용
+          </div>
+        </div>
+        <div class="ins-d-item ins-d-warn">
+          <div class="ins-d-h">② 사후정산제 <span class="ins-d-tag">중요</span></div>
+          <div class="ins-d-c">소득 감소 조정신청 시 → <strong>다음해 11월 정산</strong> (실제 소득 기준 추가부과 또는 환급)<br>
+            <span class="ins-d-sub">※ 직장가입자 연말정산 개념을 지역가입자에 확대 (2022.9 시행)</span></div>
+        </div>
+        <div class="ins-d-item">
+          <div class="ins-d-h">③ 국민연금</div>
+          <div class="ins-d-c">사업자등록 시 지역가입 → 종소세 후 <strong>다음해 7월 갱신</strong><br>
+            <span class="ins-d-sub">개업 초기 매출 없음 → 사실확인서 제출 시 납부유예 가능</span></div>
+        </div>
+      </div>
+
+      <div class="g-row"><i class="ti ti-calculator gp-c"></i><span>보험료 = (소득점수 + 재산점수) × 점수당 금액 <span style="font-size:10.5px;color:#888;">(2025년 208.4원)</span></span></div>
+      <div class="g-row"><i class="ti ti-home gp-c"></i><span>재산: 주택·토지·선박·항공기 (<strong>자동차 폐지</strong>, 기본공제 1억)</span></div>
+      <div class="g-row"><i class="ti ti-info-circle gd"></i><span style="font-size:11px;">국민연금·건강보험 전액 본인부담 / 정확한 변동액은 건보공단 1577-1000</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ───── 페이지 3: 신고 흐름 ───── -->
+<div class="guide-wrap guide-wrap-page3">
+  <div class="guide-page-title">5월 종합소득세 신고 시 확인사항</div>
+
+  <div class="notice-panels">
+    <div class="notice-panel notice-filing">
+      <div class="np-title"><i class="ti ti-clipboard-check"></i>신고 → 사후검증 → 세무조사 흐름</div>
+      <div class="np-sub">신고 후 사후 절차와 리스크 안내</div>
+
+      <div class="np-section">
+        <div class="np-principle">
+          <div class="np-prin-label">📌 신고 원칙</div>
+          <div class="np-prin-formula">
+            <span class="np-pf-item np-pf-plus">매출</span>
+            <span class="np-pf-op">−</span>
+            <span class="np-pf-item np-pf-minus">사업용 관련 경비</span>
+            <span class="np-pf-op">→</span>
+            <span class="np-pf-item np-pf-result">소득세 신고</span>
+          </div>
+          <div class="np-prin-note">사업과 직접 관련 있는 경비만 필요경비로 인정 (소득세법 §27, §33)</div>
+        </div>
+      </div>
+
+      <div class="np-section">
+        <div class="np-h">📊 신고 후 절차 흐름</div>
+        <div class="audit-flow">
+          <div class="af-step af-step-1">
+            <div class="af-num">①</div>
+            <div class="af-body">
+              <div class="af-title">신고 (5월)</div>
+              <div class="af-when">2026.05.01 ~ 05.31</div>
+              <div class="af-desc">납세자 직접 신고<br>매출 − 경비 → 결정세액 산출</div>
+            </div>
+          </div>
+          <div class="af-arrow">▶</div>
+          <div class="af-step af-step-2">
+            <div class="af-num">②</div>
+            <div class="af-body">
+              <div class="af-title">사후검증 (10~12월)</div>
+              <div class="af-when">신고 5~7개월 후</div>
+              <div class="af-desc">국세청 자료 분석<br>소명 요구 → 수정신고 권고</div>
+            </div>
+          </div>
+          <div class="af-arrow">▶</div>
+          <div class="af-step af-step-3">
+            <div class="af-num">③</div>
+            <div class="af-body">
+              <div class="af-title">세무조사</div>
+              <div class="af-when">정기 (5년 주기) / 비정기</div>
+              <div class="af-desc">정밀 조사 → 본세·가산세 부과<br>(국세기본법 §81의6)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="np-section">
+        <div class="np-h">📋 단계별 상세 안내</div>
+
+        <div class="audit-detail audit-d-1">
+          <div class="ad-h"><span class="ad-num">①</span> 신고 — 사업자 본인 책임</div>
+          <div>
+            <div class="g-row"><i class="ti ti-check gc"></i><span>매출 100% 누락 없이 신고 (홈택스·전자세금계산서 자동연계)</span></div>
+            <div class="g-row"><i class="ti ti-check gc"></i><span>사업 관련 경비만 필요경비로 산입 (증빙 보관 5년)</span></div>
+            <div class="g-row"><i class="ti ti-check gc"></i><span>적격증빙 보관 의무 (세금계산서·계산서·신용카드·현금영수증)</span></div>
+          </div>
+        </div>
+
+        <div class="audit-detail audit-d-2">
+          <div class="ad-h"><span class="ad-num">②</span> 사후검증 — 신고 직후 5~7개월 내</div>
+          <div>
+            <div class="g-row"><i class="ti ti-target gw"></i><span><strong>주요 검증 대상</strong>: 무증빙 필요경비, 사업 무관 경비, 매출 누락</span></div>
+            <div class="g-row"><i class="ti ti-mail gw"></i><span>국세청 → 소명 안내문 발송 (해명요청서, 사전안내문)</span></div>
+            <div class="g-row"><i class="ti ti-pencil gw"></i><span>대응 방식: 소명자료 제출 또는 자진 수정신고</span></div>
+            <div class="g-row"><i class="ti ti-info-circle gd"></i><span style="font-size:11px;">조기 수정신고 시 과소신고가산세 50% 감면 (국세기본법 §48)</span></div>
+          </div>
+        </div>
+
+        <div class="audit-detail audit-d-3">
+          <div class="ad-h"><span class="ad-num">③</span> 세무조사 — 정기 또는 비정기</div>
+          <div>
+            <div class="g-row"><i class="ti ti-calendar gw"></i><span><strong>정기조사</strong>: 일정 매출·업종 기준 주기적 선정 (국기법 §81의6)</span></div>
+            <div class="g-row"><i class="ti ti-alert-triangle gw"></i><span><strong>비정기조사</strong>: 사후검증 미응대, 탈세 제보, 동종업계 이상 등</span></div>
+            <div class="g-row"><i class="ti ti-coin gw"></i><span>제척기간: 일반 5년 / 사기·부정 10년 / 상속·증여 15년 (국기법 §26의2)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="np-section">
+        <div class="np-h">⚠ 경비 부인 시 영향</div>
+        <div class="np-risk-box">
+          <div class="np-risk-target">
+            <i class="ti ti-target"></i>
+            <span><strong>주요 검증 대상</strong> — <span class="np-rt-item">무증빙 필요 경비</span>, <span class="np-rt-item">사업 무관 경비</span></span>
+          </div>
+          <div class="np-risk-arrow">↓ 경비 부인 시</div>
+          <div class="np-risk-impact">
+            <div class="np-ri-item"><i class="ti ti-arrow-up-right"></i><span><strong>본세 증가</strong><br><span class="np-ri-sub">부인 경비 × 한계세율</span></span></div>
+            <div class="np-ri-item"><i class="ti ti-arrow-up-right"></i><span><strong>가산세 증가</strong><br><span class="np-ri-sub">과소신고 10~40% + 납부지연 일 0.022%</span></span></div>
+          </div>
+        </div>
+        <div class="g-row" style="margin-top:6px;"><i class="ti ti-check gc"></i><span>이상적: 신고 단계에서 적격증빙 확보 → 사후검증·세무조사 무리 없이 마무리</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="disclaimer">
+  <strong>※ 본 보고서 안내</strong><br>
+  본 보고서는 사전 시뮬레이션 기준 <b>예상 세액</b>이며, 실제 확정 신고액과 다를 수 있습니다.<br>
+  최종 신고 전 반드시 적격증빙·공제자료 검토 및 홈택스 신고도움서비스 확인 바랍니다. 농어촌특별세·지방소득세는 별도 신고.
+</div>
+
+<div class="print-footer">
+  <div class="pf-grid">
+    <div class="pf-brand">원제우세무사 사무소</div>
+    <div class="pf-info">
+      <span><b>Tel.</b> 032-321-4521</span>
+      <span><b>KakaoTalk</b> @taxmancall</span>
+      <span><b>주소</b> 경기도 부천시 원미구 소향로135 3층</span>
+    </div>
+    <div class="pf-page">소득세법 §55·§59의2·§59의3 · 국세청 신고안내</div>
+  </div>
+</div>
+
+<div class="foot">
+  원제우세무사 사무소 · 2025 귀속 종합소득세 신고 시즌 (2026년 5월~6월)<br>
+  근거: 소득세법 §55(세율), §50~52(소득공제), §59의2~4(세액공제), §70(추계신고) · 국세청 종합소득세 안내<br>
+  ※ 본 시뮬레이션은 추정값입니다. 실제 신고 시 공제 자료·증빙·홈택스 신고도움서비스 확인 필수
+</div>
+
+</div>
+
+<script>
+const TAX_BRACKETS = [
+  { limit: 14000000, rate: 0.06, deduct: 0 },
+  { limit: 50000000, rate: 0.15, deduct: 1260000 },
+  { limit: 88000000, rate: 0.24, deduct: 5760000 },
+  { limit: 150000000, rate: 0.35, deduct: 15440000 },
+  { limit: 300000000, rate: 0.38, deduct: 19940000 },
+  { limit: 500000000, rate: 0.40, deduct: 25940000 },
+  { limit: 1000000000, rate: 0.42, deduct: 35940000 },
+  { limit: Infinity, rate: 0.45, deduct: 65940000 }
+];
+
+let selectedLoanPeriod = 1;
+let lastBestMethod = '', lastBestIncome = 0;
+
+function childCredit(n) {
+  if (n <= 0) return 0;
+  if (n === 1) return 250000;
+  if (n === 2) return 550000;
+  return 550000 + (n - 2) * 400000;
+}
+function newbornCredit(n) { return n <= 0 ? 0 : n * 300000; }
+function calcTax(taxBase) {
+  if (taxBase <= 0) return 0;
+  for (const b of TAX_BRACKETS) if (taxBase <= b.limit) return Math.floor(taxBase * b.rate - b.deduct);
+  return 0;
+}
+function noranLimitV2(bizIncome) {
+  if (bizIncome <= 40000000) return 5000000;
+  if (bizIncome <= 100000000) return 3000000;
+  return 2000000;
+}
+function pensionCredit(pensionAmt, irpAmt, totalIncome) {
+  const pensionLimit = Math.min(pensionAmt, 6000000);
+  const combined = Math.min(pensionLimit + irpAmt, 9000000);
+  const rate = totalIncome <= 45000000 ? 0.15 : 0.12;
+  return Math.floor(combined * rate);
+}
+function feeCalc(revenue) {
+  let fee = 0;
+  if (revenue < 24000000) fee = 110000;
+  else if (revenue < 36000000) fee = 165000;
+  else if (revenue < 50000000) fee = 330000;
+  else if (revenue < 100000000) fee = 330000 + (revenue - 50000000) * 33 / 10000;
+  else if (revenue < 300000000) fee = 495000 + (revenue - 100000000) * 16.5 / 10000;
+  else if (revenue < 500000000) fee = 825000 + (revenue - 300000000) * 14.3 / 10000;
+  else if (revenue < 1000000000) fee = 1111000 + (revenue - 500000000) * 11 / 10000;
+  else fee = 1661000 + (revenue - 1000000000) * 8.8 / 10000;
+  return Math.round(fee / 1000) * 1000;
+}
+
+function recalc() {
+  const revenue = +document.getElementById('revenue').value || 0;
+  const rateB = +document.getElementById('rateB').value || 0;
+  const rateS = +document.getElementById('rateS').value || 0;
+  const bookIncome = +document.getElementById('bookIncome').value || 0;
+  const bookRate = revenue > 0 ? (bookIncome / revenue * 100) : 0;
+  document.getElementById('bookRate').value = bookRate.toFixed(1);
+
+  const incBase = Math.round(revenue * (1 - rateB / 100));
+  const incSimp = Math.round(revenue * (1 - rateS / 100));
+  const incBook = bookIncome;
+
+  const wage = +document.getElementById('wage').value || 0;
+  const fin = +document.getElementById('fin').value || 0;
+  const etcInc = +document.getElementById('etcInc').value || 0;
+
+  const dep = +document.getElementById('dep').value || 1;
+  const elder = +document.getElementById('elder').value || 0;
+  const disabled = +document.getElementById('disabled').value || 0;
+  const womanType = +document.getElementById('womanType').value || 0;
+  const natPen = +document.getElementById('natPen').value || 0;
+  const noran = +document.getElementById('noran').value || 0;
+  const etcDed = +document.getElementById('etcDed').value || 0;
+  const personalDed = dep * 1500000 + elder * 1000000 + disabled * 2000000 + womanType;
+
+  const child = +document.getElementById('child').value || 0;
+  const newborn = +document.getElementById('newborn').value || 0;
+  const pensionAmt = +document.getElementById('pension').value || 0;
+  const irpAmt = +document.getElementById('irp').value || 0;
+  const donate = +document.getElementById('donate').value || 0;
+  const stdCredit = +document.getElementById('stdCredit').value || 0;
+  const eFile = +document.getElementById('eFile').value || 0;
+
+  const prepay = +document.getElementById('prepay').value || 0;
+  const withholding = +document.getElementById('withholding').value || 0;
+
+  const noranCap = noranLimitV2(incBook);
+  const noranApplied = Math.min(noran, noranCap);
+  document.getElementById('noranHint').innerHTML =
+    `노란우산 한도: 4천이하 500만 / 4천~1억 300만 / 1억초과 200만 <span style="color:#185FA5;">(현재 한도 ${(noranCap/10000).toLocaleString()}만, 적용 ${(noranApplied/10000).toLocaleString()}만)</span>`;
+
+  function calc(bizIncome, method) {
+    const totalIncome = bizIncome + wage + fin + etcInc;
+    const totalDed = personalDed + natPen + noranApplied + etcDed;
+    const taxBase = Math.max(0, totalIncome - totalDed);
+    const grossTax = calcTax(taxBase);
+    const cChild = childCredit(child);
+    const cNewborn = newbornCredit(newborn);
+    const cPension = pensionCredit(pensionAmt, irpAmt, totalIncome);
+    const cDonate = Math.floor(donate <= 10000000 ? donate * 0.15 : 10000000 * 0.15 + (donate - 10000000) * 0.30);
+    const totalCredit = cChild + cNewborn + cPension + cDonate + stdCredit + eFile;
+    const finalTax = Math.max(0, grossTax - totalCredit);
+    const balance = finalTax - prepay - withholding;
+    const localTax = Math.floor(finalTax * 0.10);
+    const totalPay = balance + localTax;
+    return { method, bizIncome, totalIncome, totalDed, taxBase, grossTax, totalCredit, finalTax, prepay, withholding, balance, localTax, totalPay };
+  }
+
+  const rBase = calc(incBase, 'base');
+  const rSimp = calc(incSimp, 'simple');
+  const rBook = calc(incBook, 'book');
+  const minPay = Math.min(rBase.totalPay, rSimp.totalPay, rBook.totalPay);
+
+  if (rBase.totalPay === minPay) { lastBestMethod = '추계(기준경비율)'; lastBestIncome = rBase.totalIncome; }
+  else if (rSimp.totalPay === minPay) { lastBestMethod = '추계(단순경비율)'; lastBestIncome = rSimp.totalIncome; }
+  else { lastBestMethod = '장부신고'; lastBestIncome = rBook.totalIncome; }
+
+  renderCompare([
+    { title: '추계 - 기준경비율', sub: `경비율 ${rateB}%`, data: rBase },
+    { title: '추계 - 단순경비율', sub: `경비율 ${rateS}%`, data: rSimp },
+    { title: '장부신고', sub: `소득률 ${bookRate.toFixed(1)}%`, data: rBook }
+  ], minPay);
+
+  const fee = feeCalc(revenue);
+  document.getElementById('feeAmt').textContent = fee.toLocaleString() + ' 원';
+
+  renderChecks(revenue, rBase, rSimp, rBook, minPay, incBook, bookRate, noran, noranCap, pensionAmt, irpAmt);
+  renderAdvisory(revenue, rBase, rSimp, rBook, minPay);
+  updateInfoPanels();
+}
+
+function renderCompare(items, minPay) {
+  const el = document.getElementById('result');
+  el.innerHTML = items.map(it => {
+    const d = it.data;
+    const isBest = d.totalPay === minPay;
+    const payClass = d.totalPay > 0 ? 'pay' : (d.totalPay < 0 ? 'refund' : '');
+    const payLabel = d.totalPay > 0 ? '납부' : (d.totalPay < 0 ? '환급' : '없음');
+    return `
+      <div class="cc ${isBest ? 'best' : ''}">
+        <div class="cc-tit">${it.title}</div>
+        <div class="cc-sub">${it.sub}</div>
+        <div class="cc-amt ${payClass}">${Math.abs(d.totalPay).toLocaleString()} 원</div>
+        <div class="cc-amt-sub">${payLabel} (지방세 포함)</div>
+        <div class="cc-line"><span>사업소득금액</span><span>${d.bizIncome.toLocaleString()}</span></div>
+        <div class="cc-line"><span>종합소득금액</span><span>${d.totalIncome.toLocaleString()}</span></div>
+        <div class="cc-line"><span>소득공제</span><span>${d.totalDed.toLocaleString()}</span></div>
+        <div class="cc-line"><span>과세표준</span><span>${d.taxBase.toLocaleString()}</span></div>
+        <div class="cc-line"><span>산출세액</span><span>${d.grossTax.toLocaleString()}</span></div>
+        <div class="cc-line"><span>세액공제</span><span>-${d.totalCredit.toLocaleString()}</span></div>
+        <div class="cc-line"><span>결정세액(국세)</span><span>${d.finalTax.toLocaleString()}</span></div>
+        <div class="cc-line"><span>기납부 차감</span><span>-${(d.prepay+d.withholding).toLocaleString()}</span></div>
+        <div class="cc-line"><span>지방소득세(10%)</span><span>${d.localTax.toLocaleString()}</span></div>
+        <div class="cc-line b"><span>${d.totalPay >= 0 ? '납부할 세액' : '환급세액'}</span><span>${Math.abs(d.totalPay).toLocaleString()}</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderChecks(revenue, rBase, rSimp, rBook, minPay, incBook, bookRate, noran, noranCap, pen, irp) {
+  const checks = [];
+  if (revenue >= 75000000) checks.push({ type: 'warn', text: `복식부기 의무 (수입 ${(revenue/10000).toLocaleString()}만)` });
+  else if (revenue >= 24000000) checks.push({ type: 'ok', text: `간편장부 대상 (직전 2,400~7,500만)` });
+  else checks.push({ type: 'ok', text: `소규모 사업자 (직전 2,400만 미만)` });
+
+  if (revenue >= 500000000) checks.push({ type: 'warn', text: '성실신고확인 대상 가능성 → 신고기한 6.30' });
+  if (revenue > 75000000) checks.push({ type: 'warn', text: '단순경비율 적용 불가 가능성(수입금액 초과)' });
+
+  const diffBaseBook = rBase.totalPay - rBook.totalPay;
+  if (Math.abs(diffBaseBook) > 100000) {
+    if (diffBaseBook > 0) checks.push({ type: 'ok', text: `장부신고가 ${Math.abs(diffBaseBook).toLocaleString()}원 유리` });
+    else checks.push({ type: 'ok', text: `추계(기준)이 ${Math.abs(diffBaseBook).toLocaleString()}원 유리` });
+  }
+  if (noran > noranCap) checks.push({ type: 'warn', text: `노란우산 한도초과: ${((noran-noranCap)/10000).toLocaleString()}만 공제불가` });
+  if (pen > 6000000) checks.push({ type: 'warn', text: `연금저축 한도초과: ${((pen-6000000)/10000).toLocaleString()}만 미공제` });
+  if ((Math.min(pen, 6000000) + irp) > 9000000) checks.push({ type: 'warn', text: `연금계좌 합산 한도 900만 초과` });
+  if (rBook.totalPay < 0 || rBase.totalPay < 0) checks.push({ type: 'ok', text: '환급 발생 → 신고완료 후 30일 내 지급' });
+  if (revenue >= 48000000 && bookRate < 20) checks.push({ type: 'warn', text: '무기장가산세(20%) 검토 필요' });
+
+  document.getElementById('checkList').innerHTML = checks.map(c =>
+    `<div class="cp-i ${c.type}"><span class="dot">●</span>${c.text}</div>`
+  ).join('');
+}
+
+function renderAdvisory(revenue, rBase, rSimp, rBook, minPay) {
+  let bestName = '';
+  if (rBase.totalPay === minPay) bestName = '추계(기준경비율)';
+  else if (rSimp.totalPay === minPay) bestName = '추계(단순경비율)';
+  else bestName = '장부신고';
+  const payText = minPay > 0 ? `납부 ${Math.abs(minPay).toLocaleString()}원` : (minPay < 0 ? `환급 ${Math.abs(minPay).toLocaleString()}원` : '납부세액 없음');
+
+  document.getElementById('advisory').innerHTML = `
+    <strong>📌 검토 의견</strong><br>
+    수입금액 ${revenue.toLocaleString()}원 기준, <strong>${bestName}</strong>이 가장 유리합니다 (${payText}, 지방세 포함).<br>
+    ① 추계와 장부 모두 적용 가능한 경우 세액이 작은 안 선택 / ② 무기장가산세(20%) 회피를 위해 복식부기 의무자는 장부 필수<br>
+    ③ 단순경비율은 직전연도 수입금액 일정액 미만 신규/소규모 사업자만 적용 / ④ 성실신고확인 대상은 6.30까지 신고
+    <div class="src">근거: 소득세법 §55(세율), §59의2(자녀), §59의3(연금계좌), §70(추계신고) · 국세청 2025 종소세 안내</div>
+  `;
+}
+
+function setLoanPeriod(p) {
+  selectedLoanPeriod = p;
+  document.getElementById('lp1').className = 'tog-btn' + (p === 1 ? ' ab' : '');
+  document.getElementById('lp2').className = 'tog-btn' + (p === 2 ? ' ab' : '');
+  updateInfoPanels();
+}
+
+function updateInfoPanels() {
+  const yr = parseInt(document.getElementById('yr').value);
+  const lp = selectedLoanPeriod, neededYr = 2024 + lp, loanStartYr = neededYr + 1;
+  const certPeriod = loanStartYr + '.07 ~ ' + (loanStartYr + 1) + '.06';
+  const filingYr = neededYr + 1;
+  const msgEl = document.getElementById('loan-msg');
+  if (yr === neededYr) {
+    msgEl.className = 'guide-msg g-match';
+    msgEl.innerHTML = '<strong>✓ 현재 시뮬레이션 중인 ' + yr + '년 귀속이 적용됩니다</strong><br>이번 ' + filingYr + '년 5월 종합소득세 신고 시 소득금액을 조절하세요.<br><span style="font-size:11px;color:#666;">소득금액증명원 유효기간: ' + certPeriod + '</span>';
+  } else if (yr < neededYr) {
+    msgEl.className = 'guide-msg g-warn';
+    msgEl.innerHTML = '<strong>⚠ ' + neededYr + '년 귀속 소득금액이 필요합니다</strong><br>현재 ' + yr + '년 시뮬레이션 중 → ' + neededYr + '년 귀속(' + filingYr + '.05 신고) 소득 조절 필요<br><span style="font-size:11px;color:#666;">소득금액증명원 유효기간: ' + certPeriod + '</span>';
+  } else {
+    msgEl.className = 'guide-msg g-info';
+    msgEl.innerHTML = '<strong>ℹ ' + neededYr + '년 귀속 소득금액이 필요합니다</strong><br>현재 ' + yr + '년 시뮬레이션 중 → 참고용으로 확인하세요.<br><span style="font-size:11px;color:#666;">소득금액증명원 유효기간: ' + certPeriod + '</span>';
+  }
+  document.getElementById('loan-inc-base').textContent = lastBestIncome > 0 ? lastBestIncome.toLocaleString() + '원' : '—';
+  document.getElementById('loan-inc-method').textContent = lastBestMethod || '—';
+
+  const filingYr2 = yr + 1;
+  const nextYr = filingYr2;
+  const afterYr = filingYr2 + 1;
+
+  const empMsg = document.getElementById('ins-emp-msg');
+  empMsg.className = 'guide-msg g-purple';
+  empMsg.innerHTML = '<strong>' + yr + '년 종소세 신고 (' + filingYr2 + '.05) 후</strong><br>'
+    + '• <strong>보수월액보험료</strong>: ' + filingYr2 + '.05~06 신고 후 연말정산<br>'
+    + '• <strong>소득월액보험료</strong>: 보수 외 소득 → <strong>' + nextYr + '.11</strong>~ 고지<br>'
+    + '• <strong>국민연금</strong>: <strong>' + filingYr2 + '.07</strong> 기준소득 갱신';
+  document.getElementById('ins-emp-when').textContent = nextYr + '년 11월';
+  document.getElementById('ins-emp-yr').textContent = nextYr + '.11';
+
+  const regMsg = document.getElementById('ins-reg-msg');
+  regMsg.className = 'guide-msg g-purple';
+  regMsg.innerHTML = '<strong>' + yr + '년 사업·임대소득 신고 (' + filingYr2 + '.05) 후</strong><br>'
+    + '• 국세청 → 건강보험공단 자료 송부 (' + filingYr2 + '.10)<br>'
+    + '• <strong>' + nextYr + '.11 ~ ' + afterYr + '.10</strong> 1년간 새 보험료 적용';
+  document.getElementById('ins-reg-trans').textContent = filingYr2 + '.10';
+  document.getElementById('ins-reg-apply').textContent = nextYr + '.11 ~ ' + afterYr + '.10';
+}
+
+function updatePH() {
+  const nm = document.getElementById('bizName').value || '(대표자명)';
+  const birth = document.getElementById('bizBirth').value || '';
+  const yr = document.getElementById('yr').value;
+  document.getElementById('ph_name').textContent = nm + (birth ? ' (' + birth + ')' : '');
+  const now = new Date();
+  document.getElementById('ph_meta').innerHTML = yr + '년 귀속 종합소득세 시뮬레이션<br>'
+    + now.getFullYear() + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + String(now.getDate()).padStart(2, '0') + ' 작성';
+  const fname = buildFilename();
+  document.title = fname;
+  document.getElementById('fn-display').textContent = fname;
+}
+
+function buildFilename() {
+  const nm = (document.getElementById('bizName').value || '').replace(/[^가-힣A-Za-z0-9]/g, '');
+  const birth = (document.getElementById('bizBirth').value || '').replace(/[^0-9]/g, '');
+  const yr = document.getElementById('yr').value;
+  let fname = '종합소득세' + yr + '_시뮬레이션';
+  if (nm) fname += '_' + nm;
+  if (birth) fname += '_' + birth;
+  return fname;
+}
+
+function doPrint() {
+  document.title = buildFilename();
+  window.print();
+}
+
+function copyFilename() {
+  const fname = buildFilename();
+  const btn = document.getElementById('copyFnBtn');
+  const fb = html => { btn.innerHTML = html; setTimeout(() => btn.innerHTML = '<i class="ti ti-copy"></i> 파일명 복사', 1500); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(fname).then(
+      () => fb('<i class="ti ti-check"></i> 복사됨!'),
+      () => fallbackCopy(fname, fb)
+    );
+  } else {
+    fallbackCopy(fname, fb);
+  }
+}
+function fallbackCopy(text, fb) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); fb('<i class="ti ti-check"></i> 복사됨!'); }
+  catch (e) { fb('<i class="ti ti-x"></i> 복사 실패'); }
+  document.body.removeChild(ta);
+}
+
+function resetAll() {
+  ['bizName', 'bizBirth', 'bizMemo'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('wage').value = 0;
+  document.getElementById('fin').value = 0;
+  document.getElementById('etcInc').value = 0;
+  document.getElementById('prepay').value = 0;
+  document.getElementById('elder').value = 0;
+  document.getElementById('disabled').value = 0;
+  document.getElementById('noran').value = 0;
+  document.getElementById('etcDed').value = 0;
+  document.getElementById('child').value = 0;
+  document.getElementById('newborn').value = 0;
+  document.getElementById('irp').value = 0;
+  document.getElementById('donate').value = 0;
+  document.getElementById('dep').value = 1;
+  document.getElementById('revenue').value = 50000000;
+  document.getElementById('bookIncome').value = 20000000;
+  document.getElementById('withholding').value = 1650000;
+  document.getElementById('natPen').value = 1198690;
+  document.getElementById('pension').value = 0;
+  document.getElementById('yr').value = '2025';
+  document.getElementById('womanType').value = '0';
+  document.getElementById('stdCredit').value = '0';
+  document.getElementById('eFile').value = '20000';
+  recalc(); updatePH();
+}
+
+document.getElementById('bizCode').addEventListener('change', function () {
+  const v = this.value.split('|');
+  if (v[0] !== 'custom') {
+    document.getElementById('rateB').value = v[1];
+    document.getElementById('rateS').value = v[2];
+  }
+  recalc();
+});
+
+updatePH();
+recalc();
+</script>
+
+</body>
+</html>
